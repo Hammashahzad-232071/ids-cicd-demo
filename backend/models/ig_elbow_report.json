@@ -1,0 +1,547 @@
+{
+  "method": "auto_ig_kneedle_elbow",
+  "selection_metric": "combined_score",
+  "optimal_k": 4,
+  "learned_ig_threshold_bits": 0.76835,
+  "selected_features": [
+    "Init_Win_bytes_forward",
+    "Flow IAT Max",
+    "Max Packet Length",
+    "Avg Bwd Segment Size"
+  ],
+  "paper_baseline": {
+    "ig_threshold_bits": 0.4,
+    "feature_count": 22
+  },
+  "elbow_point": {
+    "k": 4,
+    "ig_threshold_bits": 0.76835,
+    "cv_accuracy": 0.996467,
+    "cv_macro_f1": 0.872872,
+    "combined_score": 0.93467,
+    "fit_time_s": 1.655
+  },
+  "curve": [
+    {
+      "k": 2,
+      "ig_threshold_bits": 0.779078,
+      "cv_accuracy": 0.9799,
+      "cv_macro_f1": 0.805739,
+      "combined_score": 0.892819,
+      "fit_time_s": 1.516
+    },
+    {
+      "k": 4,
+      "ig_threshold_bits": 0.76835,
+      "cv_accuracy": 0.996467,
+      "cv_macro_f1": 0.872872,
+      "combined_score": 0.93467,
+      "fit_time_s": 1.655
+    },
+    {
+      "k": 6,
+      "ig_threshold_bits": 0.764447,
+      "cv_accuracy": 0.997233,
+      "cv_macro_f1": 0.874354,
+      "combined_score": 0.935793,
+      "fit_time_s": 1.812
+    },
+    {
+      "k": 8,
+      "ig_threshold_bits": 0.758723,
+      "cv_accuracy": 0.997333,
+      "cv_macro_f1": 0.874203,
+      "combined_score": 0.935768,
+      "fit_time_s": 1.95
+    },
+    {
+      "k": 10,
+      "ig_threshold_bits": 0.741334,
+      "cv_accuracy": 0.996767,
+      "cv_macro_f1": 0.871603,
+      "combined_score": 0.934185,
+      "fit_time_s": 3.155
+    },
+    {
+      "k": 12,
+      "ig_threshold_bits": 0.733704,
+      "cv_accuracy": 0.995233,
+      "cv_macro_f1": 0.871334,
+      "combined_score": 0.933284,
+      "fit_time_s": 2.99
+    },
+    {
+      "k": 15,
+      "ig_threshold_bits": 0.721145,
+      "cv_accuracy": 0.9952,
+      "cv_macro_f1": 0.870421,
+      "combined_score": 0.932811,
+      "fit_time_s": 3.229
+    },
+    {
+      "k": 18,
+      "ig_threshold_bits": 0.694434,
+      "cv_accuracy": 0.9958,
+      "cv_macro_f1": 0.87013,
+      "combined_score": 0.932965,
+      "fit_time_s": 3.617
+    },
+    {
+      "k": 22,
+      "ig_threshold_bits": 0.672633,
+      "cv_accuracy": 0.9972,
+      "cv_macro_f1": 0.874951,
+      "combined_score": 0.936075,
+      "fit_time_s": 3.01
+    },
+    {
+      "k": 26,
+      "ig_threshold_bits": 0.620642,
+      "cv_accuracy": 0.997233,
+      "cv_macro_f1": 0.874698,
+      "combined_score": 0.935966,
+      "fit_time_s": 3.229
+    },
+    {
+      "k": 30,
+      "ig_threshold_bits": 0.569281,
+      "cv_accuracy": 0.997,
+      "cv_macro_f1": 0.874294,
+      "combined_score": 0.935647,
+      "fit_time_s": 3.104
+    },
+    {
+      "k": 35,
+      "ig_threshold_bits": 0.500548,
+      "cv_accuracy": 0.997567,
+      "cv_macro_f1": 0.876015,
+      "combined_score": 0.936791,
+      "fit_time_s": 3.149
+    },
+    {
+      "k": 42,
+      "ig_threshold_bits": 0.480819,
+      "cv_accuracy": 0.997333,
+      "cv_macro_f1": 0.873652,
+      "combined_score": 0.935492,
+      "fit_time_s": 3.44
+    },
+    {
+      "k": 52,
+      "ig_threshold_bits": 0.319954,
+      "cv_accuracy": 0.997267,
+      "cv_macro_f1": 0.87307,
+      "combined_score": 0.935168,
+      "fit_time_s": 3.901
+    },
+    {
+      "k": 65,
+      "ig_threshold_bits": 0.02942,
+      "cv_accuracy": 0.997233,
+      "cv_macro_f1": 0.873959,
+      "combined_score": 0.935596,
+      "fit_time_s": 3.977
+    },
+    {
+      "k": 78,
+      "ig_threshold_bits": 0.0,
+      "cv_accuracy": 0.997267,
+      "cv_macro_f1": 0.87363,
+      "combined_score": 0.935448,
+      "fit_time_s": 3.41
+    }
+  ],
+  "ig_ranking": [
+    {
+      "rank": 1,
+      "feature": "Init_Win_bytes_forward",
+      "ig_bits": 0.878793
+    },
+    {
+      "rank": 2,
+      "feature": "Flow IAT Max",
+      "ig_bits": 0.779078
+    },
+    {
+      "rank": 3,
+      "feature": "Max Packet Length",
+      "ig_bits": 0.770022
+    },
+    {
+      "rank": 4,
+      "feature": "Avg Bwd Segment Size",
+      "ig_bits": 0.76835
+    },
+    {
+      "rank": 5,
+      "feature": "Bwd Packet Length Mean",
+      "ig_bits": 0.765634
+    },
+    {
+      "rank": 6,
+      "feature": "Subflow Bwd Bytes",
+      "ig_bits": 0.764447
+    },
+    {
+      "rank": 7,
+      "feature": "Average Packet Size",
+      "ig_bits": 0.759908
+    },
+    {
+      "rank": 8,
+      "feature": "Total Length of Bwd Packets",
+      "ig_bits": 0.758723
+    },
+    {
+      "rank": 9,
+      "feature": "Packet Length Mean",
+      "ig_bits": 0.757498
+    },
+    {
+      "rank": 10,
+      "feature": "Flow IAT Mean",
+      "ig_bits": 0.741334
+    },
+    {
+      "rank": 11,
+      "feature": "Flow Duration",
+      "ig_bits": 0.738583
+    },
+    {
+      "rank": 12,
+      "feature": "Fwd IAT Max",
+      "ig_bits": 0.733704
+    },
+    {
+      "rank": 13,
+      "feature": "Flow Packets/s",
+      "ig_bits": 0.724069
+    },
+    {
+      "rank": 14,
+      "feature": "Packet Length Variance",
+      "ig_bits": 0.72234
+    },
+    {
+      "rank": 15,
+      "feature": "Packet Length Std",
+      "ig_bits": 0.721145
+    },
+    {
+      "rank": 16,
+      "feature": "Fwd Packets/s",
+      "ig_bits": 0.714848
+    },
+    {
+      "rank": 17,
+      "feature": "Bwd Packet Length Max",
+      "ig_bits": 0.712035
+    },
+    {
+      "rank": 18,
+      "feature": "Fwd Packet Length Max",
+      "ig_bits": 0.694434
+    },
+    {
+      "rank": 19,
+      "feature": "Fwd IAT Mean",
+      "ig_bits": 0.691417
+    },
+    {
+      "rank": 20,
+      "feature": "Fwd IAT Total",
+      "ig_bits": 0.689754
+    },
+    {
+      "rank": 21,
+      "feature": "Destination Port",
+      "ig_bits": 0.67396
+    },
+    {
+      "rank": 22,
+      "feature": "Bwd Packets/s",
+      "ig_bits": 0.672633
+    },
+    {
+      "rank": 23,
+      "feature": "Flow Bytes/s",
+      "ig_bits": 0.659583
+    },
+    {
+      "rank": 24,
+      "feature": "Total Length of Fwd Packets",
+      "ig_bits": 0.631196
+    },
+    {
+      "rank": 25,
+      "feature": "Subflow Fwd Bytes",
+      "ig_bits": 0.626003
+    },
+    {
+      "rank": 26,
+      "feature": "Bwd Header Length",
+      "ig_bits": 0.620642
+    },
+    {
+      "rank": 27,
+      "feature": "Flow IAT Std",
+      "ig_bits": 0.611378
+    },
+    {
+      "rank": 28,
+      "feature": "Bwd Packet Length Std",
+      "ig_bits": 0.579346
+    },
+    {
+      "rank": 29,
+      "feature": "Init_Win_bytes_backward",
+      "ig_bits": 0.573441
+    },
+    {
+      "rank": 30,
+      "feature": "Fwd IAT Std",
+      "ig_bits": 0.569281
+    },
+    {
+      "rank": 31,
+      "feature": "Bwd IAT Max",
+      "ig_bits": 0.561638
+    },
+    {
+      "rank": 32,
+      "feature": "Fwd Header Length",
+      "ig_bits": 0.548536
+    },
+    {
+      "rank": 33,
+      "feature": "Fwd Header Length.1",
+      "ig_bits": 0.546398
+    },
+    {
+      "rank": 34,
+      "feature": "Bwd IAT Total",
+      "ig_bits": 0.525068
+    },
+    {
+      "rank": 35,
+      "feature": "Bwd IAT Mean",
+      "ig_bits": 0.500548
+    },
+    {
+      "rank": 36,
+      "feature": "Idle Max",
+      "ig_bits": 0.496951
+    },
+    {
+      "rank": 37,
+      "feature": "Total Backward Packets",
+      "ig_bits": 0.493195
+    },
+    {
+      "rank": 38,
+      "feature": "Idle Min",
+      "ig_bits": 0.491248
+    },
+    {
+      "rank": 39,
+      "feature": "Subflow Bwd Packets",
+      "ig_bits": 0.4875
+    },
+    {
+      "rank": 40,
+      "feature": "Idle Mean",
+      "ig_bits": 0.484531
+    },
+    {
+      "rank": 41,
+      "feature": "Active Max",
+      "ig_bits": 0.483393
+    },
+    {
+      "rank": 42,
+      "feature": "Active Mean",
+      "ig_bits": 0.480819
+    },
+    {
+      "rank": 43,
+      "feature": "Active Min",
+      "ig_bits": 0.478102
+    },
+    {
+      "rank": 44,
+      "feature": "Avg Fwd Segment Size",
+      "ig_bits": 0.454633
+    },
+    {
+      "rank": 45,
+      "feature": "Fwd Packet Length Mean",
+      "ig_bits": 0.453874
+    },
+    {
+      "rank": 46,
+      "feature": "Bwd IAT Std",
+      "ig_bits": 0.422116
+    },
+    {
+      "rank": 47,
+      "feature": "Fwd Packet Length Std",
+      "ig_bits": 0.418251
+    },
+    {
+      "rank": 48,
+      "feature": "Bwd IAT Min",
+      "ig_bits": 0.384475
+    },
+    {
+      "rank": 49,
+      "feature": "Min Packet Length",
+      "ig_bits": 0.356386
+    },
+    {
+      "rank": 50,
+      "feature": "Fwd IAT Min",
+      "ig_bits": 0.335307
+    },
+    {
+      "rank": 51,
+      "feature": "Fwd Packet Length Min",
+      "ig_bits": 0.334463
+    },
+    {
+      "rank": 52,
+      "feature": "Subflow Fwd Packets",
+      "ig_bits": 0.319954
+    },
+    {
+      "rank": 53,
+      "feature": "Total Fwd Packets",
+      "ig_bits": 0.315421
+    },
+    {
+      "rank": 54,
+      "feature": "Bwd Packet Length Min",
+      "ig_bits": 0.314799
+    },
+    {
+      "rank": 55,
+      "feature": "Flow IAT Min",
+      "ig_bits": 0.269792
+    },
+    {
+      "rank": 56,
+      "feature": "act_data_pkt_fwd",
+      "ig_bits": 0.122379
+    },
+    {
+      "rank": 57,
+      "feature": "ACK Flag Count",
+      "ig_bits": 0.110855
+    },
+    {
+      "rank": 58,
+      "feature": "FIN Flag Count",
+      "ig_bits": 0.09481
+    },
+    {
+      "rank": 59,
+      "feature": "Down/Up Ratio",
+      "ig_bits": 0.089039
+    },
+    {
+      "rank": 60,
+      "feature": "Idle Std",
+      "ig_bits": 0.08067
+    },
+    {
+      "rank": 61,
+      "feature": "min_seg_size_forward",
+      "ig_bits": 0.077494
+    },
+    {
+      "rank": 62,
+      "feature": "Active Std",
+      "ig_bits": 0.063659
+    },
+    {
+      "rank": 63,
+      "feature": "PSH Flag Count",
+      "ig_bits": 0.063332
+    },
+    {
+      "rank": 64,
+      "feature": "URG Flag Count",
+      "ig_bits": 0.040758
+    },
+    {
+      "rank": 65,
+      "feature": "Fwd PSH Flags",
+      "ig_bits": 0.02942
+    },
+    {
+      "rank": 66,
+      "feature": "SYN Flag Count",
+      "ig_bits": 0.02938
+    },
+    {
+      "rank": 67,
+      "feature": "Fwd Avg Packets/Bulk",
+      "ig_bits": 0.003854
+    },
+    {
+      "rank": 68,
+      "feature": "Bwd Avg Bulk Rate",
+      "ig_bits": 0.003758
+    },
+    {
+      "rank": 69,
+      "feature": "Fwd URG Flags",
+      "ig_bits": 0.003644
+    },
+    {
+      "rank": 70,
+      "feature": "RST Flag Count",
+      "ig_bits": 0.003282
+    },
+    {
+      "rank": 71,
+      "feature": "Fwd Avg Bytes/Bulk",
+      "ig_bits": 0.002246
+    },
+    {
+      "rank": 72,
+      "feature": "Bwd URG Flags",
+      "ig_bits": 0.000381
+    },
+    {
+      "rank": 73,
+      "feature": "Bwd PSH Flags",
+      "ig_bits": 0.0
+    },
+    {
+      "rank": 74,
+      "feature": "CWE Flag Count",
+      "ig_bits": 0.0
+    },
+    {
+      "rank": 75,
+      "feature": "ECE Flag Count",
+      "ig_bits": 0.0
+    },
+    {
+      "rank": 76,
+      "feature": "Fwd Avg Bulk Rate",
+      "ig_bits": 0.0
+    },
+    {
+      "rank": 77,
+      "feature": "Bwd Avg Bytes/Bulk",
+      "ig_bits": 0.0
+    },
+    {
+      "rank": 78,
+      "feature": "Bwd Avg Packets/Bulk",
+      "ig_bits": 0.0
+    }
+  ],
+  "elbow_sample_size": 30000
+}

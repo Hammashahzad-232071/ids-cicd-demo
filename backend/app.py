@@ -1,8 +1,17 @@
+import json
 from pathlib import Path
 import joblib, pandas as pd
 from flask import Flask, jsonify, request
 
-BUNDLE = Path(__file__).parent / "models" / "model_bundle.joblib"
+try:
+    from .explainer import explain_prediction, global_feature_profile
+except ImportError:  # executed directly via `python backend/app.py`
+    from explainer import explain_prediction, global_feature_profile
+
+MODELS_DIR = Path(__file__).parent / "models"
+BUNDLE = MODELS_DIR / "model_bundle.joblib"
+ELBOW_REPORT = MODELS_DIR / "ig_elbow_report.json"
+
 bundle = joblib.load(BUNDLE)
 pipe, schema = bundle["pipeline"], bundle["schema"]
 FEATURES = schema["features"]
@@ -23,6 +32,18 @@ def health():
 def get_schema():
     return jsonify(schema)
 
+@app.get("/analysis")
+def get_analysis():
+    elbow = json.loads(ELBOW_REPORT.read_text(encoding="utf-8")) if ELBOW_REPORT.exists() else None
+    return jsonify(
+        test_accuracy=bundle.get("test_accuracy"),
+        selection_mode=bundle.get("selection_mode", "paper_ig_gt_0.4_22_features"),
+        n_features=len(FEATURES),
+        classes=schema["classes"],
+        global_feature_profile=global_feature_profile(pipe, FEATURES),
+        ig_elbow_report=elbow,
+    )
+
 @app.post("/predict")
 def predict():
     data = request.get_json(silent=True)
@@ -36,11 +57,7 @@ def predict():
         row = pd.DataFrame([{f: float(data[f]) for f in FEATURES}])
     except (TypeError, ValueError):
         return jsonify(error="all feature values must be numeric"), 400
-    proba = pipe.predict_proba(row)[0]
-    i = int(proba.argmax())
-    return jsonify(prediction=str(pipe.classes_[i]), confidence=round(float(proba[i]), 4),
-                   is_attack=str(pipe.classes_[i]) != "BENIGN",
-                   probabilities={str(c): round(float(p), 4) for c, p in zip(pipe.classes_, proba)})
+    return jsonify(explain_prediction(pipe, row, FEATURES, top_k=5))
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)

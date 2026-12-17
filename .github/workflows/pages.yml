@@ -1,4 +1,4 @@
-name: Deploy Angular to GitHub Pages
+name: CI Tests & Deploy Angular to GitHub Pages
 
 on:
   push:
@@ -15,7 +15,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  backend-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install Python dependencies
+        run: pip install -r backend/requirements.txt pytest
+      - name: Run backend tests (XAI, Auto-IG Elbow, API)
+        run: pytest backend/tests -v
+      - name: Verify inference script
+        run: python backend/verify_inference.py
+
   build:
+    needs: backend-ci
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

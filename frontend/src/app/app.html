@@ -1,10 +1,12 @@
 @if (isStaticHost) {
-  <div class="banner">Static GitHub Pages Demonstration - Local Flask backend required for live inference.</div>
+  <div class="banner">Static GitHub Pages Mode &middot; Live In-Browser 60-Tree Random Forest + XAI Active</div>
 }
 
 <main>
   <h1>Network Intrusion Detector</h1>
-  <p class="sub">CICIDS-2017 (Wednesday) &middot; Random Forest on 22 Information-Gain features</p>
+  <p class="sub">
+    CICIDS-2017 (Wednesday) &middot; Random Forest with Tree-Path Explainability &amp; IG Threshold Analysis
+  </p>
 
   <section class="card">
     <div class="row">
@@ -24,24 +26,127 @@
     </div>
 
     <button type="button" class="primary" (click)="predict()" [disabled]="loading()">
-      {{ loading() ? 'Analyzing...' : 'Predict' }}
+      {{ loading() ? 'Analyzing...' : 'Predict & Explain' }}
     </button>
   </section>
 
   <section class="card result">
-    <h2>Result</h2>
+    <div class="header-row">
+      <h2>Prediction &amp; Explainability</h2>
+      @if (inferenceSource(); as src) {
+        <span class="badge">{{ src }}</span>
+      }
+    </div>
+
     @if (result(); as r) {
       <p class="verdict" [class.attack]="r.is_attack">
         {{ r.is_attack ? 'ATTACK: ' : 'NORMAL: ' }}{{ r.prediction }}
         <small>({{ r.confidence * 100 | number: '1.0-1' }}% confidence)</small>
       </p>
+
+      @if (r.explanation; as exp) {
+        <div class="xai-box">
+          <h3>Top {{ exp.top_features.length }} Contributing Features ({{ exp.method }})</h3>
+          <p class="xai-meta">
+            Base class probability: <strong>{{ exp.baseline_probability * 100 | number: '1.1-1' }}%</strong>
+            &rarr; Predicted: <strong>{{ exp.predicted_probability * 100 | number: '1.1-1' }}%</strong>
+          </p>
+          @for (item of exp.top_features; track item.feature) {
+            <div class="xai-row">
+              <div class="xai-label">
+                <span class="feat-name">{{ item.feature }}</span>
+                <small class="feat-val">= {{ item.value | number: '1.0-2' }}</small>
+              </div>
+              <div class="xai-track">
+                <span
+                  class="xai-fill"
+                  [class.supports]="item.direction === 'supports'"
+                  [class.opposes]="item.direction === 'opposes'"
+                  [style.width.%]="contribBarWidth(item)">
+                </span>
+              </div>
+              <b class="xai-delta" [class.supports-text]="item.direction === 'supports'">
+                {{ formatSigned(item.contribution) }}
+              </b>
+            </div>
+          }
+        </div>
+      }
+
+      <h3>Class Probabilities</h3>
       @for (p of probs(); track p[0]) {
         <div class="bar"><span>{{ p[0] }}</span><i [style.width.%]="p[1] * 100"></i><b>{{ p[1] }}</b></div>
       }
     } @else if (message()) {
       <p class="warn">{{ message() }}</p>
     } @else {
-      <p class="muted">Fill the form (or load a sample) and press Predict.</p>
+      <p class="muted">Fill the form (or load a sample) and press Predict &amp; Explain.</p>
     }
   </section>
+
+  @if (analysis(); as a) {
+    <section class="card">
+      <div class="header-row">
+        <h2>Information Gain &amp; Feature Selection Profile</h2>
+        <span class="badge muted-badge">{{ a.selection_mode }}</span>
+      </div>
+
+      <p class="xai-meta">
+        Active features: <strong>{{ a.n_features }}</strong>
+        @if (a.test_accuracy !== null) {
+          &middot; Hold-out accuracy: <strong>{{ a.test_accuracy * 100 | number: '1.2-2' }}%</strong>
+        }
+      </p>
+
+      @if (a.ig_elbow_report; as elbow) {
+        <div class="elbow-box">
+          <h3>Auto-IG Elbow Selection (k = {{ elbow.optimal_k }}, IG &ge; {{ elbow.learned_ig_threshold_bits | number: '1.3-3' }} bits)</h3>
+          <svg viewBox="0 0 440 175" class="elbow-svg" role="img" aria-label="Auto IG elbow curve">
+            <line x1="40" y1="20" x2="40" y2="150" stroke="#cbd2de" stroke-width="1" />
+            <line x1="40" y1="150" x2="420" y2="150" stroke="#cbd2de" stroke-width="1" />
+            <line
+              [attr.x1]="elbowPointX(elbow.curve, elbow.optimal_k)"
+              y1="20"
+              [attr.x2]="elbowPointX(elbow.curve, elbow.optimal_k)"
+              y2="150"
+              stroke="#cf222e"
+              stroke-dasharray="4 3"
+              stroke-width="1.5" />
+            <polyline fill="none" stroke="#2f5bea" stroke-width="2" [attr.points]="elbowPolyline(elbow.curve, 'cv_accuracy')" />
+            <polyline fill="none" stroke="#1a7f37" stroke-width="2" [attr.points]="elbowPolyline(elbow.curve, 'cv_macro_f1')" />
+          </svg>
+          <p class="xai-meta">Blue: CV Accuracy &middot; Green: CV Macro-F1 &middot; Red dashed: Auto-selected elbow (k={{ elbow.optimal_k }})</p>
+        </div>
+      } @else {
+        <p class="xai-meta">
+          Currently loaded bundle uses the paper's manual <code>&gt; 0.4</code> IG cutoff (22 features).
+          Run <code>python backend/train.py &lt;cicids_csv&gt; --mode auto</code> to generate the full CV elbow sweep and learned IG threshold.
+        </p>
+      }
+
+      <h3>Top Features: Paper IG Rank vs. Trained RF Gini Importance</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Paper IG Rank</th>
+              <th>RF Gini Rank</th>
+              <th>RF Importance</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of topFeatureRows(); track row.feature) {
+              <tr>
+                <td>{{ row.feature }}</td>
+                <td>#{{ row.ig_rank }}</td>
+                <td>#{{ row.rf_rank }}</td>
+                <td>{{ row.rf_importance | number: '1.4-4' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
 </main>
