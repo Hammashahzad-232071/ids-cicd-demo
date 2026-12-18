@@ -4,17 +4,19 @@ on:
   push:
     paths:
       - "backend/**"
+      - "php-api/**"
       - "data/**"
       - ".github/workflows/backend-ci.yml"
   pull_request:
     paths:
       - "backend/**"
+      - "php-api/**"
       - "data/**"
       - ".github/workflows/backend-ci.yml"
   workflow_dispatch:
 
 jobs:
-  backend-tests:
+  python-ml-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,3 +32,15 @@ jobs:
         run: pytest backend/tests -v
       - name: Verify inference
         run: python backend/verify_inference.py
+
+  php-api-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+      - name: Lint PHP files
+        run: php -l php-api/index.php && php -l php-api/lib.php && php -l php-api/tests/ApiTest.php
+      - name: Run PHP unit tests
+        run: php php-api/tests/ApiTest.php

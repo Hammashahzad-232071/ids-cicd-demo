@@ -13,16 +13,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build multi-container stack
+      - name: Build 3-tier multi-container stack
         run: docker compose -f compose.yaml build
 
       - name: Start stack and wait for healthchecks
         run: docker compose -f compose.yaml up -d --wait
 
-      - name: Run E2E HTTP & CORS integration checks
+      - name: Run E2E HTTP, PHP gateway & CORS integration checks
         run: |
           python3 - << 'EOF'
           import json
+          import urllib.error
           import urllib.request
           from pathlib import Path
 
@@ -32,22 +33,24 @@ jobs:
               html = resp.read().decode("utf-8")
               assert "<app-root>" in html
 
-          # 2. Verify /api/health routed through Nginx to Flask + CORS header
+          # 2. Verify /api/health routed Nginx -> PHP 8 Gateway -> Flask ML + CORS header
           with urllib.request.urlopen("http://127.0.0.1:4200/api/health", timeout=10) as resp:
               assert resp.status == 200
               assert resp.headers.get("Access-Control-Allow-Origin") == "*"
               health = json.loads(resp.read().decode("utf-8"))
               assert health["status"] == "ok"
+              assert health["gateway"] == "php-8"
               n_features = health["n_features"]
 
-          # 3. Verify /api/analysis returns Auto-IG elbow report
+          # 3. Verify /api/analysis via PHP gateway returns Auto-IG elbow report
           with urllib.request.urlopen("http://127.0.0.1:4200/api/analysis", timeout=10) as resp:
               assert resp.status == 200
               analysis = json.loads(resp.read().decode("utf-8"))
+              assert analysis["gateway"] == "php-8"
               assert analysis["n_features"] == n_features
               assert analysis["ig_elbow_report"]["optimal_k"] == n_features
 
-          # 4. Verify /api/predict end-to-end with test payload
+          # 4. Verify /api/predict end-to-end through PHP gateway
           payload = Path("backend/test_payload.json").read_bytes()
           req = urllib.request.Request(
               "http://127.0.0.1:4200/api/predict",
@@ -58,10 +61,24 @@ jobs:
           with urllib.request.urlopen(req, timeout=10) as resp:
               assert resp.status == 200
               pred = json.loads(resp.read().decode("utf-8"))
+              assert pred["gateway"] == "php-8"
               assert pred["prediction"] == "DoS Hulk"
               assert len(pred["explanation"]["top_features"]) == min(5, n_features)
 
-          print("All Docker Compose E2E checks passed!")
+          # 5. Verify PHP gateway rejects invalid payload directly with HTTP 400
+          bad_req = urllib.request.Request(
+              "http://127.0.0.1:8000/predict",
+              data=b"{}",
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          try:
+              urllib.request.urlopen(bad_req, timeout=10)
+              raise AssertionError("Expected HTTP 400 for empty payload")
+          except urllib.error.HTTPError as exc:
+              assert exc.code == 400
+
+          print("All 3-tier Docker Compose (Nginx -> PHP 8 -> Flask ML) E2E checks passed!")
           EOF
 
       - name: Print container logs on failure

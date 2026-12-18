@@ -19,6 +19,7 @@ export interface PredictionResult {
   prediction: string;
   confidence: number;
   is_attack: boolean;
+  gateway?: string;
   probabilities: Record<string, number>;
   explanation: PredictionExplanation;
 }

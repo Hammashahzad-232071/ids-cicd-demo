@@ -24,7 +24,7 @@ export class App implements OnInit {
   values: Record<string, number> = { ...SAMPLES['BENIGN'] };
   result = signal<PredictionResult | null>(null);
   analysis = signal<AnalysisResponse | null>(null);
-  inferenceSource = signal<'Flask API' | 'Browser Edge RF' | null>(null);
+  inferenceSource = signal<'PHP API + Flask ML' | 'Flask API' | 'Browser Edge RF' | null>(null);
   message = signal('');
   loading = signal(false);
   isStaticHost = window.location.hostname.endsWith('github.io');
@@ -73,8 +73,9 @@ export class App implements OnInit {
             body: JSON.stringify(this.values),
           });
           if (res.ok) {
-            this.result.set((await res.json()) as PredictionResult);
-            this.inferenceSource.set('Flask API');
+            const payload = (await res.json()) as PredictionResult;
+            this.result.set(payload);
+            this.inferenceSource.set(payload.gateway === 'php-8' ? 'PHP API + Flask ML' : 'Flask API');
             return;
           }
         } catch {

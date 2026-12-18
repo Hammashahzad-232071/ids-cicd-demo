@@ -1,5 +1,5 @@
 services:
-  backend:
+  ml-backend:
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -16,6 +16,25 @@ services:
       start_period: 10s
     restart: unless-stopped
 
+  php-api:
+    build:
+      context: ./php-api
+      dockerfile: Dockerfile
+    ports:
+      - "${PHP_PORT:-8000}:8000"
+    environment:
+      ML_SERVICE_URL: http://ml-backend:5000
+    depends_on:
+      ml-backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/health') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
   frontend:
     build:
       context: ./frontend
@@ -23,7 +42,7 @@ services:
     ports:
       - "${FRONTEND_PORT:-4200}:80"
     depends_on:
-      backend:
+      php-api:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/"]
