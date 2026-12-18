@@ -1,0 +1,73 @@
+name: Integration & E2E CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  compose-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build multi-container stack
+        run: docker compose -f compose.yaml build
+
+      - name: Start stack and wait for healthchecks
+        run: docker compose -f compose.yaml up -d --wait
+
+      - name: Run E2E HTTP & CORS integration checks
+        run: |
+          python3 - << 'EOF'
+          import json
+          import urllib.request
+          from pathlib import Path
+
+          # 1. Verify Angular UI served via Nginx container
+          with urllib.request.urlopen("http://127.0.0.1:4200/", timeout=10) as resp:
+              assert resp.status == 200
+              html = resp.read().decode("utf-8")
+              assert "<app-root>" in html
+
+          # 2. Verify /api/health routed through Nginx to Flask + CORS header
+          with urllib.request.urlopen("http://127.0.0.1:4200/api/health", timeout=10) as resp:
+              assert resp.status == 200
+              assert resp.headers.get("Access-Control-Allow-Origin") == "*"
+              health = json.loads(resp.read().decode("utf-8"))
+              assert health["status"] == "ok"
+              n_features = health["n_features"]
+
+          # 3. Verify /api/analysis returns Auto-IG elbow report
+          with urllib.request.urlopen("http://127.0.0.1:4200/api/analysis", timeout=10) as resp:
+              assert resp.status == 200
+              analysis = json.loads(resp.read().decode("utf-8"))
+              assert analysis["n_features"] == n_features
+              assert analysis["ig_elbow_report"]["optimal_k"] == n_features
+
+          # 4. Verify /api/predict end-to-end with test payload
+          payload = Path("backend/test_payload.json").read_bytes()
+          req = urllib.request.Request(
+              "http://127.0.0.1:4200/api/predict",
+              data=payload,
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=10) as resp:
+              assert resp.status == 200
+              pred = json.loads(resp.read().decode("utf-8"))
+              assert pred["prediction"] == "DoS Hulk"
+              assert len(pred["explanation"]["top_features"]) == min(5, n_features)
+
+          print("All Docker Compose E2E checks passed!")
+          EOF
+
+      - name: Print container logs on failure
+        if: failure()
+        run: docker compose -f compose.yaml logs --no-color
+
+      - name: Stop stack
+        if: always()
+        run: docker compose -f compose.yaml down -v

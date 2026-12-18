@@ -27,7 +27,7 @@ export class App implements OnInit {
   inferenceSource = signal<'Flask API' | 'Browser Edge RF' | null>(null);
   message = signal('');
   loading = signal(false);
-  isStaticHost = window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
+  isStaticHost = window.location.hostname.endsWith('github.io');
 
   ngOnInit() {
     void this.loadAnalysis();

@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import joblib, pandas as pd
 from flask import Flask, jsonify, request
@@ -60,4 +61,6 @@ def predict():
     return jsonify(explain_prediction(pipe, row, FEATURES, top_k=5))
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    host = os.getenv("FLASK_HOST", "127.0.0.1")
+    port = int(os.getenv("FLASK_PORT", "5000"))
+    app.run(host=host, port=port, debug=False)
